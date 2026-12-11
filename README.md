@@ -3,7 +3,6 @@
 A ROS 2 Jazzy system in which a UR5e arm in Gazebo Harmonic picks named retail items from a shelf and places them in a tote. An order arrives on the `/order` topic. A py_trees behaviour tree then finds each item with a wrist-mounted RGB-D camera and a YOLO detector trained on Gazebo images, plans the motions with MoveIt 2, and grasps the item with an OnRobot RG6 two-finger gripper.
 
 - Demo video: [demo video URL]
-- Report: [report/report.pdf](report/report.pdf)
 
 ## Packages
 
