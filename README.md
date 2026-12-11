@@ -2,7 +2,7 @@
 
 A ROS 2 Jazzy system in which a UR5e arm in Gazebo Harmonic picks named retail items from a shelf and places them in a tote. An order arrives on the `/order` topic. A py_trees behaviour tree then finds each item with a wrist-mounted RGB-D camera and a YOLO detector trained on Gazebo images, plans the motions with MoveIt 2, and grasps the item with an OnRobot RG6 two-finger gripper.
 
-- Demo video: [demo video URL]
+- Demo video: [Google Drive](https://drive.google.com/file/d/1yGXdcRqWsL9Wx59GwsWfGY-P1yboxGsM/view?usp=sharing)
 
 ## Packages
 
@@ -40,7 +40,7 @@ Requirements: Ubuntu 24.04, ROS 2 Jazzy, 8 GB RAM or more. No GPU is needed.
 sudo apt install python3-vcstool python3-rosdep python3-colcon-common-extensions
 source /opt/ros/jazzy/setup.bash
 
-git clone <repository URL> ure5 && cd ure5
+git clone https://github.com/Choudhary-Umesh/ure5_manipulator.git ure5 && cd ure5
 vcs import src < ure5.repos
 rosdep update
 rosdep install --from-paths src --ignore-src -r -y
