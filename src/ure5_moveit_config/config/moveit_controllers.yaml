@@ -1,0 +1,26 @@
+# UR's ur_moveit_config lists scaled_joint_trajectory_controller (default) and
+# joint_trajectory_controller. ur_simulation_gz only activates the scaled one. If a goal arrives
+# before move_group's action client has connected to it, MoveIt falls back to the inactive
+# controller and execution fails with CONTROL_FAILED. So list only the controller that runs.
+moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControllerManager
+
+trajectory_execution:
+  allowed_execution_duration_scaling: 1.2
+  allowed_goal_duration_margin: 0.5
+  allowed_start_tolerance: 0.01
+  execution_duration_monitoring: false  # may abort goals with the scaled JTC (as in ur_moveit_config)
+
+moveit_simple_controller_manager:
+  controller_names:
+    - scaled_joint_trajectory_controller
+  scaled_joint_trajectory_controller:
+    action_ns: follow_joint_trajectory
+    type: FollowJointTrajectory
+    default: true
+    joints:
+      - shoulder_pan_joint
+      - shoulder_lift_joint
+      - elbow_joint
+      - wrist_1_joint
+      - wrist_2_joint
+      - wrist_3_joint

@@ -1,0 +1,12 @@
+# colcon
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.pyc
+
+# upstream sources, cloned with: vcs import src < ure5.repos
+src/UR_ROS2_Driver/
+src/UR_ROS2_GZ_Sim/

@@ -1,0 +1,4 @@
+dataset/
+runs/
+yolo26n.pt
+live_check/

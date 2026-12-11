@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  MoveIt semantics for the UR5e + RG6 + wrist camera on a pedestal (ure5_description/urdf/ure5.urdf.xacro).
+  Reuses UR's own SRDF macro (arm group ur_manipulator, named states home/up, arm collision pairs)
+  and adds the gripper, camera and pedestal.
+-->
+<robot xmlns:xacro="http://wiki.ros.org/xacro" name="$(arg name)">
+  <xacro:arg name="name" default="ur"/>
+  <xacro:include filename="$(find ur_moveit_config)/srdf/ur_macro.srdf.xacro"/>
+  <xacro:ur_srdf/>
+
+  <!-- Gripper. Finger joints are fixed for now, so this group has links only. -->
+  <group name="gripper">
+    <link name="rg6_base_link"/>
+    <link name="rg6_g_main"/>
+    <link name="rg6_l_out"/>
+    <link name="rg6_r_out"/>
+    <link name="rg6_l_tip"/>
+    <link name="rg6_r_tip"/>
+    <link name="rg6_l_inner"/>
+    <link name="rg6_r_inner"/>
+    <link name="rg6_tcp"/>
+  </group>
+  <end_effector name="rg6" parent_link="tool0" group="gripper" parent_group="ur_manipulator"/>
+
+  <!-- Facing the shelf, elbow up, gripper level with camera on top. rg6_tcp at (0.62, 0, 1.05)
+       in world, approach +x. Start picks from here, so IK seeded from it stays on the
+       elbow-up branch (random-seed IK often lands on branches that hit the pedestal). -->
+  <group_state name="ready" group="ur_manipulator">
+    <joint name="shoulder_pan_joint" value="-0.52"/>
+    <joint name="shoulder_lift_joint" value="-1.676"/>
+    <joint name="elbow_joint" value="2.491"/>
+    <joint name="wrist_1_joint" value="-0.815"/>
+    <joint name="wrist_2_joint" value="1.05"/>
+    <joint name="wrist_3_joint" value="3.142"/>
+  </group_state>
+
+  <!-- Pedestal touches the arm base. -->
+  <disable_collisions link1="pedestal" link2="base_link_inertia" reason="Adjacent"/>
+  <disable_collisions link1="pedestal" link2="shoulder_link" reason="Never"/>
+
+  <!-- wrist_3_link, gripper and camera are rigidly attached to each other, so they never move relative to each other. -->
+  <disable_collisions link1="wrist_3_link" link2="rg6_base_link" reason="Adjacent"/>
+  <disable_collisions link1="wrist_3_link" link2="rg6_g_main" reason="Adjacent"/>
+  <disable_collisions link1="wrist_3_link" link2="rg6_l_out" reason="Adjacent"/>
+  <disable_collisions link1="wrist_3_link" link2="rg6_r_out" reason="Adjacent"/>
+  <disable_collisions link1="wrist_3_link" link2="rg6_l_tip" reason="Adjacent"/>
+  <disable_collisions link1="wrist_3_link" link2="rg6_r_tip" reason="Adjacent"/>
+  <disable_collisions link1="wrist_3_link" link2="rg6_l_inner" reason="Adjacent"/>
+  <disable_collisions link1="wrist_3_link" link2="rg6_r_inner" reason="Adjacent"/>
+  <disable_collisions link1="wrist_3_link" link2="wrist_camera_link" reason="Adjacent"/>
+  <disable_collisions link1="rg6_base_link" link2="rg6_g_main" reason="Adjacent"/>
+  <disable_collisions link1="rg6_base_link" link2="rg6_l_out" reason="Adjacent"/>
+  <disable_collisions link1="rg6_base_link" link2="rg6_r_out" reason="Adjacent"/>
+  <disable_collisions link1="rg6_base_link" link2="rg6_l_tip" reason="Adjacent"/>
+  <disable_collisions link1="rg6_base_link" link2="rg6_r_tip" reason="Adjacent"/>
+  <disable_collisions link1="rg6_base_link" link2="rg6_l_inner" reason="Adjacent"/>
+  <disable_collisions link1="rg6_base_link" link2="rg6_r_inner" reason="Adjacent"/>
+  <disable_collisions link1="rg6_base_link" link2="wrist_camera_link" reason="Adjacent"/>
+  <disable_collisions link1="rg6_g_main" link2="rg6_l_out" reason="Adjacent"/>
+  <disable_collisions link1="rg6_g_main" link2="rg6_r_out" reason="Adjacent"/>
+  <disable_collisions link1="rg6_g_main" link2="rg6_l_tip" reason="Adjacent"/>
+  <disable_collisions link1="rg6_g_main" link2="rg6_r_tip" reason="Adjacent"/>
+  <disable_collisions link1="rg6_g_main" link2="rg6_l_inner" reason="Adjacent"/>
+  <disable_collisions link1="rg6_g_main" link2="rg6_r_inner" reason="Adjacent"/>
+  <disable_collisions link1="rg6_g_main" link2="wrist_camera_link" reason="Adjacent"/>
+  <disable_collisions link1="rg6_l_out" link2="rg6_r_out" reason="Adjacent"/>
+  <disable_collisions link1="rg6_l_out" link2="rg6_l_tip" reason="Adjacent"/>
+  <disable_collisions link1="rg6_l_out" link2="rg6_r_tip" reason="Adjacent"/>
+  <disable_collisions link1="rg6_l_out" link2="rg6_l_inner" reason="Adjacent"/>
+  <disable_collisions link1="rg6_l_out" link2="rg6_r_inner" reason="Adjacent"/>
+  <disable_collisions link1="rg6_l_out" link2="wrist_camera_link" reason="Adjacent"/>
+  <disable_collisions link1="rg6_r_out" link2="rg6_l_tip" reason="Adjacent"/>
+  <disable_collisions link1="rg6_r_out" link2="rg6_r_tip" reason="Adjacent"/>
+  <disable_collisions link1="rg6_r_out" link2="rg6_l_inner" reason="Adjacent"/>
+  <disable_collisions link1="rg6_r_out" link2="rg6_r_inner" reason="Adjacent"/>
+  <disable_collisions link1="rg6_r_out" link2="wrist_camera_link" reason="Adjacent"/>
+  <disable_collisions link1="rg6_l_tip" link2="rg6_r_tip" reason="Adjacent"/>
+  <disable_collisions link1="rg6_l_tip" link2="rg6_l_inner" reason="Adjacent"/>
+  <disable_collisions link1="rg6_l_tip" link2="rg6_r_inner" reason="Adjacent"/>
+  <disable_collisions link1="rg6_l_tip" link2="wrist_camera_link" reason="Adjacent"/>
+  <disable_collisions link1="rg6_r_tip" link2="rg6_l_inner" reason="Adjacent"/>
+  <disable_collisions link1="rg6_r_tip" link2="rg6_r_inner" reason="Adjacent"/>
+  <disable_collisions link1="rg6_r_tip" link2="wrist_camera_link" reason="Adjacent"/>
+  <disable_collisions link1="rg6_l_inner" link2="rg6_r_inner" reason="Adjacent"/>
+  <disable_collisions link1="rg6_l_inner" link2="wrist_camera_link" reason="Adjacent"/>
+  <disable_collisions link1="rg6_r_inner" link2="wrist_camera_link" reason="Adjacent"/>
+  <!-- Camera mounting block, rigidly attached like the gripper and camera. -->
+  <disable_collisions link1="wrist_camera_bracket" link2="wrist_3_link" reason="Adjacent"/>
+  <disable_collisions link1="wrist_camera_bracket" link2="wrist_camera_link" reason="Adjacent"/>
+  <disable_collisions link1="wrist_camera_bracket" link2="rg6_base_link" reason="Adjacent"/>
+  <disable_collisions link1="wrist_camera_bracket" link2="rg6_g_main" reason="Adjacent"/>
+  <disable_collisions link1="wrist_camera_bracket" link2="rg6_l_out" reason="Adjacent"/>
+  <disable_collisions link1="wrist_camera_bracket" link2="rg6_r_out" reason="Adjacent"/>
+  <disable_collisions link1="wrist_camera_bracket" link2="rg6_l_tip" reason="Adjacent"/>
+  <disable_collisions link1="wrist_camera_bracket" link2="rg6_r_tip" reason="Adjacent"/>
+  <disable_collisions link1="wrist_camera_bracket" link2="rg6_l_inner" reason="Adjacent"/>
+  <disable_collisions link1="wrist_camera_bracket" link2="rg6_r_inner" reason="Adjacent"/>
+</robot>

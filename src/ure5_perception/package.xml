@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>ure5_perception</name>
+  <version>0.1.0</version>
+  <description>YOLO item detector for the wrist RGB-D camera: serves ure5_interfaces/DetectItems on /detect_items. training/ holds the dataset generator and live check (not installed).</description>
+  <maintainer email="bhadalaumesh2001@gmail.com">UmeshChoudhary</maintainer>
+  <license>Apache-2.0</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>ure5_interfaces</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>tf2_ros_py</exec_depend>
+  <exec_depend>tf2_geometry_msgs</exec_depend>
+  <exec_depend>cv_bridge</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <!-- ultralytics (YOLO) is not a rosdep key: it is installed with pip in ~/yolo_venv, see README -->
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

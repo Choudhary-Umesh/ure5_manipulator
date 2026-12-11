@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>ure5_bringup</name>
+  <version>0.1.0</version>
+  <description>One-command launch for the full pick-and-place simulation.</description>
+  <maintainer email="bhadalaumesh2001@gmail.com">UmeshChoudhary</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>ure5_description</exec_depend>
+  <exec_depend>ure5_gazebo</exec_depend>
+  <exec_depend>ure5_moveit_config</exec_depend>
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>ur_simulation_gz</exec_depend>
+  <exec_depend>gz_ros2_control</exec_depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>ur_controllers</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ure5_orchestrator</exec_depend>
+  <exec_depend>ure5_perception</exec_depend>
+  <exec_depend>ure5_gripper</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

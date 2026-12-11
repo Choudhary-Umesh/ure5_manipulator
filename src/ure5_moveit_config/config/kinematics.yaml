@@ -1,0 +1,6 @@
+# UR's ur_moveit_config uses a 5 ms KDL timeout. That is too short to find the collision-free
+# IK branch near the shelf, so goal sampling fails. 50 ms lets KDL retry from random seeds.
+ur_manipulator:
+  kinematics_solver: kdl_kinematics_plugin/KDLKinematicsPlugin
+  kinematics_solver_search_resolution: 0.005
+  kinematics_solver_timeout: 0.05

@@ -1,0 +1,6 @@
+# Locate items on the shelf.
+string[] items                         # item names to find
+---
+bool[] found                           # one per requested item
+geometry_msgs/PoseStamped[] poses      # item centre (middle of its height), frame "world"; orientation = item yaw
+geometry_msgs/Vector3[] sizes          # item bounding box (x, y, z) in the item frame, m (known product size)

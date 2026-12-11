@@ -1,0 +1,117 @@
+<?xml version="1.0"?>
+<!--
+  OnRobot RG6 2-finger gripper, ported from https://github.com/Zhengxuez/rg6_gripper_description
+  (ROS 1 package, MIT license, see meshes/rg6/LICENSE). Meshes and inertials unchanged.
+
+  Gripper +z is the approach direction. The TCP frame <prefix>tcp sits between the fingertips.
+  Finger joints are revolute, axes and limits from upstream. The real RG6 is one closed parallel
+  linkage, which a URDF tree can't express, and Gazebo's DART engine doesn't support mimic joints. So
+  all six finger joints are position-controlled, and ure5_gripper closes the linkage in software. It
+  drives both outer links (l_out, r_out) to one shared, ramped setpoint, so the fingers close
+  symmetrically, and makes the tips and inner links follow their own side's MEASURED outer angle
+  (upstream mimic multipliers), so the pads stay parallel when an item stops them.
+  l_out 0.61 = 150 mm between the pads (RG6 160 mm), 0 = 93 mm, -0.55 = about 10 mm. l_out and r_out
+  have a 5 N m effort limit (sets the squeeze), the followers 20 N m (stiff, like the real linkage).
+-->
+<robot xmlns:xacro="http://wiki.ros.org/xacro">
+
+  <xacro:property name="rg6_mesh_dir" value="file://$(find ure5_description)/meshes/rg6"/>
+
+  <!-- One gripper link: mesh is used for both visual and collision, offset by mesh_xyz. -->
+  <xacro:macro name="rg6_link" params="name mesh mesh_xyz mass com ixx iyy izz ixy iyz ixz pad_x:=''">
+    <link name="${name}">
+      <inertial>
+        <origin xyz="${com}" rpy="0 0 0"/>
+        <mass value="${mass}"/>
+        <inertia ixx="${ixx}" iyy="${iyy}" izz="${izz}" ixy="${ixy}" iyz="${iyz}" ixz="${ixz}"/>
+      </inertial>
+      <visual>
+        <origin xyz="${mesh_xyz}" rpy="0 0 0"/>
+        <geometry><mesh filename="${rg6_mesh_dir}/${mesh}.stl" scale="0.001 0.001 0.001"/></geometry>
+        <material name="rg6_silver"><color rgba="0.75 0.75 0.75 1"/></material>
+      </visual>
+      <xacro:if value="${pad_x == ''}">
+        <collision>
+          <origin xyz="${mesh_xyz}" rpy="0 0 0"/>
+          <geometry><mesh filename="${rg6_mesh_dir}/${mesh}.stl" scale="0.001 0.001 0.001"/></geometry>
+        </collision>
+      </xacro:if>
+      <!-- Fingertip, a flat 10 mm pad on the inner face of the last 27 mm (measured from the mesh).
+           A flat box gives a contact patch that resists the item twisting about the grip axis;
+           the mesh gave a few contact points and long items swung out during the carry. -->
+      <xacro:if value="${pad_x != ''}">
+        <collision>
+          <origin xyz="${pad_x} 0.0125 0.0525" rpy="0 0 0"/>
+          <geometry><box size="0.010 0.025 0.027"/></geometry>
+        </collision>
+      </xacro:if>
+    </link>
+    <xacro:if value="${pad_x != ''}">
+      <gazebo reference="${name}"><mu1>1.5</mu1><mu2>1.5</mu2></gazebo>
+    </xacro:if>
+  </xacro:macro>
+
+  <xacro:macro name="rg6_joint" params="name parent child xyz">
+    <joint name="${name}" type="fixed">
+      <origin xyz="${xyz}" rpy="0 0 0"/>
+      <parent link="${parent}"/>
+      <child link="${child}"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- Finger joint: revolute about +-y of its parent. -->
+  <xacro:macro name="rg6_finger_joint" params="name parent child xyz axis lower upper effort:=20">
+    <joint name="${name}" type="revolute">
+      <origin xyz="${xyz}" rpy="0 0 0"/>
+      <parent link="${parent}"/>
+      <child link="${child}"/>
+      <axis xyz="${axis}"/>
+      <limit lower="${lower}" upper="${upper}" effort="${effort}" velocity="2"/>
+      <dynamics damping="0.05" friction="0.0"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- parent: link to mount on (UR tool0). prefix: name prefix for all gripper links/joints. -->
+  <xacro:macro name="rg6_gripper" params="parent prefix:=rg6_ *origin">
+    <joint name="${prefix}mount_joint" type="fixed">
+      <xacro:insert_block name="origin"/>
+      <parent link="${parent}"/>
+      <child link="${prefix}base_link"/>
+    </joint>
+
+    <xacro:rg6_link name="${prefix}base_link" mesh="base_link" mesh_xyz="0 0 0" mass="0.7592"
+      com="-0.000302 -0.000477 0.020679" ixx="0.000452" iyy="0.000705" izz="0.000689" ixy="-1e-06" iyz="-5e-06" ixz="0"/>
+    <xacro:rg6_link name="${prefix}g_main" mesh="g_main" mesh_xyz="0.031849 -1e-06 -0.04953" mass="2.1747"
+      com="0.031844 -6.6e-05 0.040256" ixx="0.003297" iyy="0.00361" izz="0.00105" ixy="-1e-06" iyz="5e-06" ixz="3e-06"/>
+    <xacro:rg6_link name="${prefix}l_out" mesh="l_out" mesh_xyz="-0.023851 -0.012801 -0.13453" mass="0.2420"
+      com="0.010443 -0.0128 0.012793" ixx="0.00011" iyy="0.00016" izz="7.6e-05" ixy="0" iyz="0" ixz="-6.6e-05"/>
+    <xacro:rg6_link name="${prefix}r_out" mesh="r_out" mesh_xyz="0.023749 -0.012801 -0.13453" mass="0.2420"
+      com="-0.010523 -0.0128 0.012809" ixx="0.00011" iyy="0.00016" izz="7.6e-05" ixy="0" iyz="0" ixz="6.5e-05"/>
+    <xacro:rg6_link name="${prefix}l_tip" mesh="l_tip" pad_x="-0.0196" mesh_xyz="-0.071235 0.012499 -0.19895" mass="0.1343"
+      com="-0.013794 0.01243 0.03304" ixx="5.6e-05" iyy="5.9e-05" izz="1.3e-05" ixy="0" iyz="0" ixz="1.6e-05"/>
+    <xacro:rg6_link name="${prefix}r_tip" mesh="r_tip" pad_x="0.0196" mesh_xyz="0.071133 0.012499 -0.199024" mass="0.1343"
+      com="0.013795 0.012599 0.033039" ixx="5.6e-05" iyy="5.9e-05" izz="1.3e-05" ixy="0" iyz="0" ixz="-1.6e-05"/>
+    <xacro:rg6_link name="${prefix}l_inner" mesh="l_inner" mesh_xyz="-0.010551 -0.000101 -0.15763" mass="0.0502"
+      com="0.021221 -0.0002 0.028843" ixx="3.4e-05" iyy="4.6e-05" izz="2e-05" ixy="0" iyz="0" ixz="0"/>
+    <xacro:rg6_link name="${prefix}r_inner" mesh="r_inner" mesh_xyz="0.010449 -0.000101 -0.15763" mass="0.0502"
+      com="-0.021276 -0.0002 0.028876" ixx="3.4e-05" iyy="4.6e-05" izz="2e-05" ixy="0" iyz="0" ixz="0"/>
+
+    <xacro:rg6_joint name="${prefix}g_main_joint"  parent="${prefix}base_link" child="${prefix}g_main"  xyz="-0.031849 1e-06 0.04953"/>
+    <xacro:rg6_finger_joint name="${prefix}l_out_joint" parent="${prefix}g_main" child="${prefix}l_out"
+      xyz="0.0557 0.0128 0.085" axis="0 1 0" lower="-0.55" upper="0.610865" effort="5"/>
+    <xacro:rg6_finger_joint name="${prefix}r_out_joint" parent="${prefix}g_main" child="${prefix}r_out"
+      xyz="0.0081 0.0128 0.085" axis="0 1 0" lower="-0.75" upper="0.75" effort="5"/>
+    <xacro:rg6_finger_joint name="${prefix}l_tip_joint" parent="${prefix}l_out" child="${prefix}l_tip"
+      xyz="0.047384 -0.0253 0.06442" axis="0 -1 0" lower="-0.75" upper="0.75"/>
+    <xacro:rg6_finger_joint name="${prefix}r_tip_joint" parent="${prefix}r_out" child="${prefix}r_tip"
+      xyz="-0.047384 -0.0253 0.064494" axis="0 -1 0" lower="-0.75" upper="0.75"/>
+    <xacro:rg6_finger_joint name="${prefix}l_inner_joint" parent="${prefix}g_main" child="${prefix}l_inner"
+      xyz="0.0424 0.0001 0.1081" axis="0 -1 0" lower="-0.75" upper="0.75"/>
+    <xacro:rg6_finger_joint name="${prefix}r_inner_joint" parent="${prefix}g_main" child="${prefix}r_inner"
+      xyz="0.0214 0.0001 0.1081" axis="0 1 0" lower="-0.75" upper="0.75"/>
+
+    <!-- Tool centre point between the fingertips; plan grasps for this frame. -->
+    <link name="${prefix}tcp"/>
+    <xacro:rg6_joint name="${prefix}tcp_joint" parent="${prefix}g_main" child="${prefix}tcp" xyz="0.036 0 0.21"/>
+  </xacro:macro>
+</robot>

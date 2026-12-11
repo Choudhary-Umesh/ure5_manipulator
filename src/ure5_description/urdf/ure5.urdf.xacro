@@ -1,0 +1,148 @@
+<?xml version="1.0"?>
+<!--
+  UR5e on a pedestal with an RG6 gripper, for Gazebo Harmonic + ros2_control.
+  Based on ur_simulation_gz/urdf/ur_gz.urdf.xacro and accepts the same args, so the
+  ur_simulation_gz launch files can use it via their description_file arg.
+  Keep colon-space out of comments here. UR launch files YAML-parse robot_description and fail on it.
+-->
+<robot xmlns:xacro="http://wiki.ros.org/xacro" name="$(arg name)">
+  <xacro:arg name="name" default="ur"/>
+  <xacro:arg name="ur_type" default="ur5e"/>
+  <xacro:arg name="tf_prefix" default=""/>
+  <xacro:arg name="joint_limit_params" default="$(find ur_description)/config/$(arg ur_type)/joint_limits.yaml"/>
+  <xacro:arg name="kinematics_params" default="$(find ur_description)/config/$(arg ur_type)/default_kinematics.yaml"/>
+  <xacro:arg name="physical_params" default="$(find ur_description)/config/$(arg ur_type)/physical_parameters.yaml"/>
+  <xacro:arg name="visual_params" default="$(find ur_description)/config/$(arg ur_type)/visual_parameters.yaml"/>
+  <xacro:arg name="transmission_hw_interface" default=""/>
+  <xacro:arg name="safety_limits" default="false"/>
+  <xacro:arg name="safety_pos_margin" default="0.15"/>
+  <xacro:arg name="safety_k_position" default="20"/>
+  <xacro:arg name="simulation_controllers" default=""/>
+  <xacro:arg name="ros_namespace" default=""/>
+
+  <!-- Reach tuning knobs (Phase 1.6): robot base position in the world. -->
+  <xacro:arg name="pedestal_height" default="0.85"/>
+  <xacro:arg name="pedestal_x" default="0.0"/>
+  <xacro:arg name="pedestal_y" default="0.0"/>
+  <xacro:arg name="pedestal_yaw" default="0.0"/>
+
+  <xacro:include filename="$(find ur_description)/urdf/ur_macro.xacro"/>
+  <xacro:include filename="$(find ur_simulation_gz)/urdf/ur_gz.ros2_control.xacro"/>
+  <xacro:include filename="$(find ure5_description)/urdf/rg6.xacro"/>
+  <xacro:include filename="$(find ure5_description)/urdf/wrist_camera.xacro"/>
+
+  <xacro:property name="ped_h" value="$(arg pedestal_height)"/>
+
+  <link name="world"/>
+
+  <!-- Pedestal = steel box, origin at its top face (where the arm base mounts). -->
+  <link name="pedestal">
+    <inertial>
+      <origin xyz="0 0 ${-ped_h/2}"/>
+      <mass value="50"/>
+      <inertia ixx="1" iyy="1" izz="1" ixy="0" iyz="0" ixz="0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 ${-ped_h/2}"/>
+      <geometry><box size="0.3 0.3 ${ped_h}"/></geometry>
+      <material name="pedestal_grey"><color rgba="0.3 0.3 0.32 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${-ped_h/2}"/>
+      <geometry><box size="0.3 0.3 ${ped_h}"/></geometry>
+    </collision>
+  </link>
+  <joint name="pedestal_joint" type="fixed">
+    <origin xyz="$(arg pedestal_x) $(arg pedestal_y) ${ped_h}" rpy="0 0 $(arg pedestal_yaw)"/>
+    <parent link="world"/>
+    <child link="pedestal"/>
+  </joint>
+
+  <xacro:ur_robot
+    name="$(arg name)"
+    tf_prefix="$(arg tf_prefix)"
+    parent="pedestal"
+    joint_limits_parameters_file="$(arg joint_limit_params)"
+    kinematics_parameters_file="$(arg kinematics_params)"
+    physical_parameters_file="$(arg physical_params)"
+    visual_parameters_file="$(arg visual_params)"
+    safety_limits="$(arg safety_limits)"
+    safety_pos_margin="$(arg safety_pos_margin)"
+    safety_k_position="$(arg safety_k_position)"
+    force_abs_paths="true">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </xacro:ur_robot>
+
+  <xacro:rg6_gripper parent="$(arg tf_prefix)tool0" prefix="$(arg tf_prefix)rg6_">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </xacro:rg6_gripper>
+
+  <!-- Wrist RGB-D camera beside the gripper adapter, on the side away from the finger plane
+       (fingers open along tool0 x). It looks along the approach axis (tool0 z), tilted
+       cam_tilt rad AWAY from it (the fingertips still show at the bottom edge of the image)
+       instead of covering the middle. Image down points toward the gripper axis, so with the
+       grasp orientation (gripper level, camera on top) the image is upright and the camera
+       looks cam_tilt rad above horizontal. Perception training data must match that. -->
+  <xacro:property name="cam_tilt" value="0.15"/>
+  <xacro:wrist_camera parent="$(arg tf_prefix)tool0" prefix="$(arg tf_prefix)wrist_camera_">
+    <origin xyz="0 -0.065 0.05" rpy="0 ${-pi/2 - cam_tilt} ${pi/2}"/>
+  </xacro:wrist_camera>
+
+  <!-- Camera mounting block. The camera sits beside the gripper's narrow waist (3 cm air gap),
+       so this block clamps to the side of the gripper adapter disk (radius 0.04, first 0.025 m
+       past the flange) and carries the camera. Purely structural, the camera pose is unchanged. -->
+  <link name="$(arg tf_prefix)wrist_camera_bracket">
+    <inertial>
+      <origin xyz="0 -0.0555 0.0205"/>
+      <mass value="0.05"/>
+      <inertia ixx="1e-5" iyy="1e-5" izz="1e-5" ixy="0" iyz="0" ixz="0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 -0.0555 0.0205"/>
+      <geometry><box size="0.05 0.033 0.035"/></geometry>
+      <material name="bracket_alu"><color rgba="0.55 0.57 0.6 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.0555 0.0205"/>
+      <geometry><box size="0.05 0.033 0.035"/></geometry>
+    </collision>
+  </link>
+  <joint name="$(arg tf_prefix)wrist_camera_bracket_joint" type="fixed">
+    <parent link="$(arg tf_prefix)tool0"/>
+    <child link="$(arg tf_prefix)wrist_camera_bracket"/>
+  </joint>
+
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(arg simulation_controllers)</parameters>
+      <ros>
+        <namespace>$(arg ros_namespace)</namespace>
+      </ros>
+    </plugin>
+  </gazebo>
+
+  <xacro:ur_ros2_control
+    name="$(arg name)"
+    tf_prefix="$(arg tf_prefix)"
+    transmission_hw_interface="$(arg transmission_hw_interface)"/>
+
+  <!-- RG6 gripper. All six finger joints are position-controlled together by gripper_controller
+       (ure5_bringup/config/controllers.yaml) through the ure5_gripper node, which keeps them on the
+       linkage (see rg6.xacro). 0 is open. -->
+  <ros2_control name="rg6" type="system">
+    <hardware><plugin>gz_ros2_control/GazeboSimSystem</plugin></hardware>
+    <xacro:macro name="rg6_finger_control" params="joint">
+      <joint name="$(arg tf_prefix)rg6_${joint}_joint">
+        <command_interface name="position"/>
+        <state_interface name="position"><param name="initial_value">0.0</param></state_interface>
+        <state_interface name="velocity"/>
+      </joint>
+    </xacro:macro>
+    <xacro:rg6_finger_control joint="l_out"/>
+    <xacro:rg6_finger_control joint="r_out"/>
+    <xacro:rg6_finger_control joint="l_tip"/>
+    <xacro:rg6_finger_control joint="r_tip"/>
+    <xacro:rg6_finger_control joint="l_inner"/>
+    <xacro:rg6_finger_control joint="r_inner"/>
+  </ros2_control>
+</robot>
