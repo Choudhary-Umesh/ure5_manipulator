@@ -34,6 +34,6 @@ Gazebo Harmonic can drive the conveyor surface with the `gz::sim::systems::Track
 | `tote` | built for this project | same as this package | 5 box parts |
 | `coke_can` | Gazebo Fuel `OpenRobotics/Coke` (Roselle Carmen) | CC-BY 4.0 | dynamic, real mass, square-prism collision (flat gripper pads can't hold a cylinder steady) |
 | `cracker_box`, `mustard_bottle`, `potted_meat_can` | Gazebo Fuel `Gambit/*` (YCB object set, SDF by Adwait Naik) | CC-BY 4.0 | real mass (upstream masses were about 1000× too small), box collision, unique texture/material names |
-| `coffee_jar`, `lotion_bottle`, `cereal_box` | Google Scanned Objects via Gazebo Fuel `GoogleResearch/*` | CC-BY 4.0 | real mass, box collision, unique texture/material names |
+| `coffee_jar`, `lotion_bottle` | Google Scanned Objects via Gazebo Fuel `GoogleResearch/*` | CC-BY 4.0 | real mass, box collision, unique texture/material names |
 
 Each downloaded item needs a texture file name and an `.mtl` material name that no other model uses. Gazebo caches textures by name, so two models with `texture.png` / `material_0` both render with whichever loaded first.

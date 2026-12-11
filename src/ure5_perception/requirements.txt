@@ -1,0 +1,8 @@
+# YOLO runtime for ure5_perception, installed into ~/yolo_venv (see the README).
+# CPU-only PyTorch wheels (no CUDA download needed).
+--extra-index-url https://download.pytorch.org/whl/cpu
+ultralytics==8.4.234
+# ROS 2 Jazzy's cv_bridge is built against NumPy 1.x: NumPy 2 makes the detector crash.
+numpy<2
+# OpenCV 4.12 and later need NumPy 2.
+opencv-python==4.11.0.86
