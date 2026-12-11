@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!-- YCB 006 mustard bottle. Origin at bottom centre. Size 0.097 x 0.067 x 0.191 m.
+     Collision is a primitive fitted to the mesh bounds (stable grasping, fast physics). -->
+<sdf version="1.9">
+  <model name="mustard_bottle">
+    <link name="link">
+      <inertial>
+        <pose>0 0 0.0957 0 0 0</pose>
+        <mass>0.603</mass>
+        <inertia><ixx>2.062e-03</ixx><iyy>2.314e-03</iyy><izz>6.978e-04</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <collision name="collision">
+        <pose>0 0 0.0957 0 0 0</pose>
+        <geometry><box><size>0.0972 0.0666 0.1913</size></box></geometry>
+        <surface>
+          <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          <contact><ode><kp>1e6</kp><kd>100</kd><min_depth>0.001</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="visual">
+        <pose>0.0153 0.0235 0.0032 0 0 0</pose>
+        <geometry><mesh><uri>textured.obj</uri></mesh></geometry>
+      </visual>
+    </link>
+  </model>
+</sdf>

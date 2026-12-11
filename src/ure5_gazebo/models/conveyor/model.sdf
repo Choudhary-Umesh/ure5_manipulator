@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<!--
+  Short conveyor section = two Open-RMF conveyor_block modules in a row, each 0.502 x 0.505 m.
+  The module mesh is stretched 1.4x in z so the belt sits at 0.706 m (typical conveyor height);
+  the stock module is 0.5045 m tall. Origin at floor level, centre of the section. Length along x.
+  One box collision covers the whole section. The belt surface is its top face, at z 0.706.
+
+  To move the belt later, add the gz-sim TrackController system on link "belt"
+  (see gz-sim8 worlds/conveyor.sdf) and publish a gz.msgs.Double speed to
+  /model/<model name>/link/belt/track_cmd_vel.
+-->
+<sdf version="1.9">
+  <model name="conveyor">
+    <static>true</static>
+    <link name="belt">
+      <inertial>
+        <pose>0 0 0.353 0 0 0</pose>
+        <mass>60</mass>
+        <inertia><ixx>3.77</ixx><iyy>7.53</iyy><izz>6.32</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <collision name="collision">
+        <pose>0 0 0.3532 0 0 0</pose>
+        <geometry><box><size>1.004 0.505 0.7063</size></box></geometry>
+        <surface>
+          <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
+        </surface>
+      </collision>
+      <visual name="module_1">
+        <pose>-0.251 0 0 0 0 0</pose>
+        <geometry><mesh><uri>meshes/conveyor_block_visual.glb</uri><scale>1 1 1.4</scale></mesh></geometry>
+      </visual>
+      <visual name="module_2">
+        <pose>0.251 0 0 0 0 0</pose>
+        <geometry><mesh><uri>meshes/conveyor_block_visual.glb</uri><scale>1 1 1.4</scale></mesh></geometry>
+      </visual>
+    </link>
+  </model>
+</sdf>

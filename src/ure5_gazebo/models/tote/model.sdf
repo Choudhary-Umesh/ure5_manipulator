@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<!-- Blue plastic order tray (shallow tote). Inside 0.4 x 0.3 m, outside 0.43 x 0.33 x 0.035 m.
+     Origin at the bottom centre. Floor top at z 0.015, rim at z 0.035. Built from 5 box parts (floor + 4 walls).
+     Shallow on purpose: items are picked from the side and placed upright with the gripper level, and
+     its body and the wrist sit 0.36 m behind the fingertips at fingertip height, so deeper walls
+     would stop the gripper from lowering an item to the floor. -->
+<sdf version="1.9">
+  <model name="tote">
+    <link name="link">
+      <inertial>
+        <pose>0 0 0.012 0 0 0</pose>
+        <mass>1.0</mass>
+        <inertia><ixx>0.0092</ixx><iyy>0.0155</iyy><izz>0.0245</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <collision name="floor"><pose>0.0000 0.0000 0.0075 0 0 0</pose><geometry><box><size>0.430 0.330 0.015</size></box></geometry></collision>
+      <visual name="floor_visual"><pose>0.0000 0.0000 0.0075 0 0 0</pose><geometry><box><size>0.430 0.330 0.015</size></box></geometry><material><ambient>0.12 0.28 0.55 1</ambient><diffuse>0.12 0.28 0.55 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual>
+      <collision name="wall_px"><pose>0.2075 0.0000 0.0175 0 0 0</pose><geometry><box><size>0.015 0.330 0.035</size></box></geometry></collision>
+      <visual name="wall_px_visual"><pose>0.2075 0.0000 0.0175 0 0 0</pose><geometry><box><size>0.015 0.330 0.035</size></box></geometry><material><ambient>0.12 0.28 0.55 1</ambient><diffuse>0.12 0.28 0.55 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual>
+      <collision name="wall_nx"><pose>-0.2075 0.0000 0.0175 0 0 0</pose><geometry><box><size>0.015 0.330 0.035</size></box></geometry></collision>
+      <visual name="wall_nx_visual"><pose>-0.2075 0.0000 0.0175 0 0 0</pose><geometry><box><size>0.015 0.330 0.035</size></box></geometry><material><ambient>0.12 0.28 0.55 1</ambient><diffuse>0.12 0.28 0.55 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual>
+      <collision name="wall_py"><pose>0.0000 0.1575 0.0175 0 0 0</pose><geometry><box><size>0.400 0.015 0.035</size></box></geometry></collision>
+      <visual name="wall_py_visual"><pose>0.0000 0.1575 0.0175 0 0 0</pose><geometry><box><size>0.400 0.015 0.035</size></box></geometry><material><ambient>0.12 0.28 0.55 1</ambient><diffuse>0.12 0.28 0.55 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual>
+      <collision name="wall_ny"><pose>0.0000 -0.1575 0.0175 0 0 0</pose><geometry><box><size>0.400 0.015 0.035</size></box></geometry></collision>
+      <visual name="wall_ny_visual"><pose>0.0000 -0.1575 0.0175 0 0 0</pose><geometry><box><size>0.400 0.015 0.035</size></box></geometry><material><ambient>0.12 0.28 0.55 1</ambient><diffuse>0.12 0.28 0.55 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual>
+    </link>
+  </model>
+</sdf>

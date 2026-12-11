@@ -12,7 +12,7 @@ All poses are in the world frame. UR `base_link` sits at world (0, 0, 0.85) with
 |---|---|---|---|
 | Shelf | `picking_shelves` | 0.95, 0, 0, 90° | 0.90 wide × 0.44 deep × 1.9 tall. Board tops at z 0.076 / 0.381 / 0.686 / 0.991 / 1.295 / 1.600 / 1.905; items on 0.686, 0.991, 1.295 (two each). Boards 0.381–1.600 are IK-reachable with a horizontal grasp |
 | Conveyor | `conveyor` | 0.10, 0.48, 0, 0° | 1.004 × 0.505 × 0.706 (belt top) |
-| Tote 1 (shelf end) | `tote` as `tote_1` | 0.351, 0.48, 0.7063, 0° | outside 0.43 × 0.33 × 0.165; inside 0.40 × 0.30 × 0.15; rim at z 0.871 |
+| Tote 1 (shelf end) | `tote` as `tote_1` | 0.351, 0.48, 0.7063, 0° | outside 0.43 × 0.33 × 0.035 (shallow tray); inside 0.40 × 0.30; floor top z 0.7213, rim z 0.7413 |
 | Tote 2 (far end) | `tote` as `tote_2` | -0.151, 0.48, 0.7063, 0° | same as tote 1 |
 
 Model origins are at the bottom centre. Every item and the tote can be placed by setting z to the surface height.
@@ -32,7 +32,7 @@ Gazebo Harmonic can drive the conveyor surface with the `gz::sim::systems::Track
 | `picking_shelves` | Gazebo Fuel `OpenRobotics/Picking_Shelves` (Cole Biesemeyer) | CC-BY 4.0 | made static, renamed |
 | `conveyor` | mesh from Gazebo Fuel `Open-RMF/conveyor_block` (Cole Biesemeyer) | CC-BY 4.0 | two modules in one model, mesh stretched 1.4× in z, one box collision, inertial added |
 | `tote` | built for this project | same as this package | 5 box parts |
-| `coke_can` | Gazebo Fuel `OpenRobotics/Coke` (Roselle Carmen) | CC-BY 4.0 | dynamic, real mass, cylinder collision |
+| `coke_can` | Gazebo Fuel `OpenRobotics/Coke` (Roselle Carmen) | CC-BY 4.0 | dynamic, real mass, square-prism collision (flat gripper pads can't hold a cylinder steady) |
 | `cracker_box`, `mustard_bottle`, `potted_meat_can` | Gazebo Fuel `Gambit/*` (YCB object set, SDF by Adwait Naik) | CC-BY 4.0 | real mass (upstream masses were about 1000× too small), box collision, unique texture/material names |
 | `coffee_jar`, `lotion_bottle`, `cereal_box` | Google Scanned Objects via Gazebo Fuel `GoogleResearch/*` | CC-BY 4.0 | real mass, box collision, unique texture/material names |
 

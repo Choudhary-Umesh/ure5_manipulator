@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!-- YCB 003 cracker box. Origin at bottom centre. Size 0.072 x 0.164 x 0.213 m.
+     Collision is a primitive fitted to the mesh bounds (stable grasping, fast physics). -->
+<sdf version="1.9">
+  <model name="cracker_box">
+    <link name="link">
+      <inertial>
+        <pose>0 0 0.1067 0 0 0</pose>
+        <mass>0.411</mass>
+        <inertia><ixx>2.482e-03</ixx><iyy>1.737e-03</iyy><izz>1.098e-03</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <collision name="collision">
+        <pose>0 0 0.1067 0 0 0</pose>
+        <geometry><box><size>0.0718 0.1640 0.2134</size></box></geometry>
+        <surface>
+          <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          <contact><ode><kp>1e6</kp><kd>100</kd><min_depth>0.001</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="visual">
+        <pose>0.0129 0.0141 0.0032 0 0 0</pose>
+        <geometry><mesh><uri>textured.obj</uri></mesh></geometry>
+      </visual>
+    </link>
+  </model>
+</sdf>

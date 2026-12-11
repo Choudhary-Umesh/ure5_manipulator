@@ -11,7 +11,8 @@
   symmetrically, and makes the tips and inner links follow their own side's MEASURED outer angle
   (upstream mimic multipliers), so the pads stay parallel when an item stops them.
   l_out 0.61 = 150 mm between the pads (RG6 160 mm), 0 = 93 mm, -0.55 = about 10 mm. l_out and r_out
-  have a 5 N m effort limit (sets the squeeze), the followers 20 N m (stiff, like the real linkage).
+  have a 15 N m effort limit (sets the squeeze; at 5 N m a
+  coke can rolled between the pads and pried them open when the arm stopped), the followers 20 N m.
 -->
 <robot xmlns:xacro="http://wiki.ros.org/xacro">
 
@@ -98,9 +99,9 @@
 
     <xacro:rg6_joint name="${prefix}g_main_joint"  parent="${prefix}base_link" child="${prefix}g_main"  xyz="-0.031849 1e-06 0.04953"/>
     <xacro:rg6_finger_joint name="${prefix}l_out_joint" parent="${prefix}g_main" child="${prefix}l_out"
-      xyz="0.0557 0.0128 0.085" axis="0 1 0" lower="-0.55" upper="0.610865" effort="5"/>
+      xyz="0.0557 0.0128 0.085" axis="0 1 0" lower="-0.55" upper="0.610865" effort="15"/>
     <xacro:rg6_finger_joint name="${prefix}r_out_joint" parent="${prefix}g_main" child="${prefix}r_out"
-      xyz="0.0081 0.0128 0.085" axis="0 1 0" lower="-0.75" upper="0.75" effort="5"/>
+      xyz="0.0081 0.0128 0.085" axis="0 1 0" lower="-0.75" upper="0.75" effort="15"/>
     <xacro:rg6_finger_joint name="${prefix}l_tip_joint" parent="${prefix}l_out" child="${prefix}l_tip"
       xyz="0.047384 -0.0253 0.06442" axis="0 -1 0" lower="-0.75" upper="0.75"/>
     <xacro:rg6_finger_joint name="${prefix}r_tip_joint" parent="${prefix}r_out" child="${prefix}r_tip"

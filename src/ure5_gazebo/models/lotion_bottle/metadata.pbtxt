@@ -1,0 +1,35 @@
+model {
+  file: "model.sdf"
+}
+name: "Marc_Anthony_Strictly_Curls_Curl_Envy_Perfect_Curl_Cream_6_fl_oz_bottle"
+description: "Marc Anthony Strictly Curls Curl Envy Perfect Curl Cream - 6 fl oz bottle"
+version: 1
+authors {
+  name: "Google"
+  email: "scanned-objects@google.com"
+}
+legal {
+  copyright: "Copyright 2020 Google LLC."
+  license: "Creative Commons Attribution 4.0 International"
+}
+annotations {
+  key: "brand"
+  value: "Marc"
+}
+annotations {
+  key: "gtin"
+  value: "00621732003260"
+}
+annotations {
+  key: "sku"
+  value: "00621732003260_clone_9c8tEVG2l9Z_1425994400830"
+}
+compatibilities {
+  name: "Gazebo"
+  version {
+    major: 11
+  }
+}
+categories {
+  first: "Consumer Goods"
+}

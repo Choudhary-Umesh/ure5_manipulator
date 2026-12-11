@@ -1,0 +1,4 @@
+newmtl cracker_box_mat
+# shader_type beckmann
+map_Kd cracker_box.png 
+

@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!-- Coke can. Origin at bottom centre. Size 0.060 x 0.060 x 0.145 m.
+     Collision is a square prism with the can's width and height, not a cylinder: flat RG6 pads touch a
+     cylinder along one line, and under squeeze the can rolled and slid between them (up to 65 deg) when
+     the arm stopped, then tipped over in the tote. -->
+<sdf version="1.9">
+  <model name="coke_can">
+    <link name="link">
+      <inertial>
+        <pose>0 0 0.0724 0 0 0</pose>
+        <mass>0.39</mass>
+        <inertia><ixx>7.680e-04</ixx><iyy>7.680e-04</iyy><izz>1.747e-04</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <collision name="collision">
+        <pose>0 0 0.0724 0 0 0</pose>
+        <geometry><box><size>0.0598 0.0598 0.1447</size></box></geometry>
+        <surface>
+          <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          <contact><ode><kp>1e6</kp><kd>100</kd><min_depth>0.001</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="visual">
+        <pose>-0.0000 0.0000 -0.0000 0 0 0</pose>
+        <geometry><mesh><uri>meshes/coke.obj</uri></mesh></geometry>
+      </visual>
+    </link>
+  </model>
+</sdf>

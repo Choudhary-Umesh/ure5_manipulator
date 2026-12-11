@@ -91,9 +91,8 @@
     </include>
 
     <!-- Place targets. Conveyor section (two modules) along x on the robot's left (+y). Belt top z 0.706.
-         One order tote per module, inside 0.40 x 0.30 x 0.15 m, rim at z 0.871.
-         With the 0.85 m pedestal, every inner corner of both totes is reachable with the gripper
-         pointing down 10 cm above the rim. -->
+         One order tote (shallow tray) per module, inside 0.40 x 0.30 m, floor top z 0.7213, rim z 0.7413.
+         Items are lowered into it upright, with the gripper level as when they were picked. -->
     <include>
       <uri>model://conveyor</uri>
       <pose>0.10 0.48 0 0 0 0</pose>

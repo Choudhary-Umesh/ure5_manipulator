@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!-- YCB 010 potted meat can. Origin at bottom centre. Size 0.102 x 0.060 x 0.084 m.
+     Collision is a primitive fitted to the mesh bounds (stable grasping, fast physics). -->
+<sdf version="1.9">
+  <model name="potted_meat_can">
+    <link name="link">
+      <inertial>
+        <pose>0 0 0.0418 0 0 0</pose>
+        <mass>0.37</mass>
+        <inertia><ixx>3.266e-04</ixx><iyy>5.365e-04</iyy><izz>4.327e-04</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <collision name="collision">
+        <pose>0 0 0.0418 0 0 0</pose>
+        <geometry><box><size>0.1021 0.0601 0.0835</size></box></geometry>
+        <surface>
+          <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          <contact><ode><kp>1e6</kp><kd>100</kd><min_depth>0.001</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="visual">
+        <pose>0.0328 0.0266 0.0032 0 0 0</pose>
+        <geometry><mesh><uri>textured.obj</uri></mesh></geometry>
+      </visual>
+    </link>
+  </model>
+</sdf>

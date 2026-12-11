@@ -1,0 +1,4 @@
+newmtl potted_meat_can_mat
+# shader_type beckmann
+map_Kd potted_meat_can.png 
+

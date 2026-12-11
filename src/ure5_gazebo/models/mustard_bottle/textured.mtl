@@ -1,0 +1,4 @@
+newmtl mustard_bottle_mat
+# shader_type beckmann
+map_Kd mustard_bottle.png 
+
