@@ -4,19 +4,21 @@ Lets the orchestrator be built and tested before the trained YOLO detector exist
 reference poses for measuring that detector's accuracy. Same interface as the real detector
 (ure5_interfaces/srv/DetectItems), so swapping it out is a launch-file change.
 
-Reads Gazebo's /world/retail_store/pose/info directly with the gz-transport Python bindings
-(ros_gz_bridge's Pose_V -> TFMessage conversion drops the model names). It must run in the same
-GZ_PARTITION as the simulation. Item sizes come from each model.sdf collision primitive (models have their origin at the
-bottom centre, so the centre is half the height above it).
+pose_source 'gazebo' (default) reads Gazebo's /world/retail_store/pose/info directly with the
+gz-transport Python bindings (ros_gz_bridge's Pose_V -> TFMessage conversion drops the model names).
+It must run in the same GZ_PARTITION as the simulation. pose_source 'tf' looks up world -> <item> on
+/tf instead (Isaac Sim publishes the item frames, ure5_isaac). Item sizes come from each model.sdf
+collision primitive (models have their origin at the bottom centre, so the centre is half the height above it).
 """
 import os
+import types
 import xml.etree.ElementTree as ET
 
 import rclpy
 from geometry_msgs.msg import PoseStamped, Vector3
 from rclpy.node import Node
-from gz.msgs10.pose_v_pb2 import Pose_V
-from gz.transport13 import Node as GzNode
+from rclpy.time import Time
+from tf2_ros import Buffer, TransformListener
 from ure5_interfaces.srv import DetectItems
 
 
@@ -42,10 +44,18 @@ class GroundTruthDetector(Node):
         self.poses = {}
         self.sizes = {}
         self.declare_parameter('world', 'retail_store')
-        self.gz = GzNode()  # keep a reference, or the subscription is dropped
-        topic = f"/world/{self.get_parameter('world').value}/pose/info"
-        if not self.gz.subscribe(Pose_V, topic, self.on_poses):
-            raise RuntimeError(f'cannot subscribe to gz topic {topic}')
+        self.declare_parameter('pose_source', 'gazebo')
+        if self.get_parameter('pose_source').value == 'tf':
+            self.tf_buffer = Buffer()
+            self.tf_listener = TransformListener(self.tf_buffer, self)
+        else:
+            from gz.msgs10.pose_v_pb2 import Pose_V
+            from gz.transport13 import Node as GzNode
+            self.tf_buffer = None
+            self.gz = GzNode()  # keep a reference, or the subscription is dropped
+            topic = f"/world/{self.get_parameter('world').value}/pose/info"
+            if not self.gz.subscribe(Pose_V, topic, self.on_poses):
+                raise RuntimeError(f'cannot subscribe to gz topic {topic}')
         self.create_service(DetectItems, '/detect_items', self.on_detect)
         self.get_logger().info('ground-truth detector ready on /detect_items')
 
@@ -53,11 +63,21 @@ class GroundTruthDetector(Node):
         for p in msg.pose:
             self.poses[p.name] = p
 
+    def pose(self, name):
+        """Item origin pose in world (an object with .position and .orientation), or None."""
+        if self.tf_buffer is None:
+            return self.poses.get(name)
+        try:
+            tf = self.tf_buffer.lookup_transform('world', name, Time()).transform
+        except Exception:
+            return None
+        return types.SimpleNamespace(position=tf.translation, orientation=tf.rotation)
+
     def on_detect(self, req, res):
         for name in req.items:
             if name not in self.sizes:
                 self.sizes[name] = model_size(name)
-            t, size = self.poses.get(name), self.sizes[name]
+            t, size = self.pose(name), self.sizes[name]
             ps = PoseStamped()
             ps.header.frame_id = 'world'
             ps.header.stamp = self.get_clock().now().to_msg()

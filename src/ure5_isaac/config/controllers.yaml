@@ -1,0 +1,53 @@
+# ros2_control for the in-process controller manager in Isaac Sim (isaacsim.ros2.control).
+# Same controller names as ure5_bringup/config/controllers.yaml, so MoveIt (ure5_moveit_config) and
+# ure5_gripper work unchanged. Isaac has no UR speed scaling, so scaled_joint_trajectory_controller is a
+# plain JointTrajectoryController, as in Isaac Sim's own UR10 demo.
+controller_manager:
+  ros__parameters:
+    update_rate: 120  # Hz, capped by the physics rate (isaac_sim.py PHYSICS_DT)
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    scaled_joint_trajectory_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+    gripper_controller:
+      type: position_controllers/JointGroupPositionController
+
+scaled_joint_trajectory_controller:
+  ros__parameters:
+    joints:
+      - shoulder_pan_joint
+      - shoulder_lift_joint
+      - elbow_joint
+      - wrist_1_joint
+      - wrist_2_joint
+      - wrist_3_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    state_publish_rate: 100.0
+    action_monitor_rate: 20.0
+    allow_partial_joints_goal: false
+    constraints:
+      stopped_velocity_tolerance: 0.2
+      goal_time: 0.0
+      shoulder_pan_joint: { trajectory: 0.2, goal: 0.1 }
+      shoulder_lift_joint: { trajectory: 0.2, goal: 0.1 }
+      elbow_joint: { trajectory: 0.2, goal: 0.1 }
+      wrist_1_joint: { trajectory: 0.2, goal: 0.1 }
+      wrist_2_joint: { trajectory: 0.2, goal: 0.1 }
+      wrist_3_joint: { trajectory: 0.2, goal: 0.1 }
+
+gripper_controller:
+  ros__parameters:
+    joints:   # order matters, ure5_gripper sends one value per joint in this order
+      - rg6_l_out_joint
+      - rg6_r_out_joint
+      - rg6_l_tip_joint
+      - rg6_r_tip_joint
+      - rg6_l_inner_joint
+      - rg6_r_inner_joint

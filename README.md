@@ -16,6 +16,7 @@ A ROS 2 Jazzy system in which a UR5e arm in Gazebo Harmonic picks named retail i
 | `ure5_gripper` | `/gripper/grip` service on top of the RG6 position controller |
 | `ure5_orchestrator` | Behaviour-tree order orchestrator, ground-truth detector for testing |
 | `ure5_bringup` | One-command launch, controller and camera-bridge config |
+| `ure5_isaac` | Optional Isaac Sim backend: scene builder (robot, world, camera, in-process ros2_control), launch |
 
 The upstream Universal Robots packages (`Universal_Robots_ROS2_Driver` and `ur_simulation_gz`, jazzy) are used unmodified and pulled in through `ure5.repos`.
 
@@ -99,6 +100,20 @@ Launch arguments:
 | `launch_rviz` | `true` | `false` skips RViz |
 | `orchestrator` | `true` | `false` leaves out the orchestrator |
 | `yolo_python` | `~/yolo_venv/bin/python` | Python interpreter with ultralytics |
+
+## Isaac Sim backend (optional)
+
+`ure5_isaac` runs the same stack on Isaac Sim 6.2 instead of Gazebo. It needs an NVIDIA RTX GPU and Isaac Sim installed at `~/isaacsim`, or pass `isaac_root:=<path>`. The robot comes from the same xacro, the world from the same SDF, and the controller names and camera topics are the same, so MoveIt, the gripper node, the orchestrator and both detectors run unchanged.
+
+```bash
+pkill -f "[g]z sim"
+cd ~/ure5
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+ros2 launch ure5_isaac isaac.launch.py   # headless:=true, launch_rviz:=false, detector:=yolo
+```
+
+The first start converts the robot and the meshes to USD in `~/.cache/ure5_isaac` (a few minutes). Later starts reuse that cache. Wait for `at ready pose, waiting for orders on /order`, then send orders as above. The YOLO model was trained on Gazebo renders, so expect lower accuracy on Isaac's images until it is retrained on Isaac frames.
 
 ## Retraining the detector
 
